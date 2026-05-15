@@ -1,0 +1,41 @@
+apiVersion: founderstack.city/v1
+kind: CityManifest
+metadata:
+  name: invalid-unknown-zone
+  version: 0.0.0-fixture
+spec:
+  zones:
+    - id: intake
+      title: Intake & signals
+      services: [scout, bifrost]
+    - id: ledger
+      title: Durable ledger
+      services: [supabase]
+    - id: memory
+      title: Vector memory
+      services: [qdrant]
+    - id: automations
+      title: Automation hooks
+      services: [n8n]
+  roads:
+    - id: intake-to-ledger
+      from: not-a-real-zone
+      to: ledger
+      contract: contracts/ingest-to-ledger@v1
+    - id: ledger-to-memory
+      from: ledger
+      to: memory
+      contract: contracts/embed-and-upsert@v1
+    - id: memory-to-automations
+      from: memory
+      to: automations
+      contract: contracts/notify-automation@v1
+  dependencyEngine:
+    executionOrder:
+      - intake-to-ledger
+      - ledger-to-memory
+      - memory-to-automations
+    onFailure: halt
+  scout:
+    entrypoints: [intake]
+    maxDepth: 4

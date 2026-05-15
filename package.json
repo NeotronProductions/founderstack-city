@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "verify-manifest": "tsx scripts/verify-manifest.ts"
   },
   "dependencies": {
     "react": "19.1.0",
@@ -30,6 +31,9 @@
     "eslint-config-next": "15.5.18",
     "@eslint/eslintrc": "^3",
     "prettier": "^3.6.2",
-    "eslint-config-prettier": "^10.1.8"
+    "eslint-config-prettier": "^10.1.8",
+    "tsx": "^4.20.5",
+    "yaml": "^2.8.0",
+    "zod": "^3.25.76"
   }
 }
