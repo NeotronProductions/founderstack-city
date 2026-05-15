@@ -1,13 +1,35 @@
 {
   "name": "founderstack-city",
-  "version": "0.0.1-scaffold",
+  "version": "0.1.0",
   "private": true,
-  "description": "Stub — run CURSOR Prompt 1 to scaffold Next.js + TypeScript (see founderstack-city/PRD.md)",
-  "scripts": {
-    "postinstall": "node -e \"if (!require('fs').existsSync('next.config.ts') && !require('fs').existsSync('next.config.js')) { console.log('\\n[fsc] Stub only: apply CURSOR_PROMPTS.md Prompt 1 for Next.js.\\n'); }\""
-  },
+  "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20"
   },
-  "packageManager": "pnpm@9.15.0"
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "next": "15.5.18"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@tailwindcss/postcss": "^4",
+    "tailwindcss": "^4",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.18",
+    "@eslint/eslintrc": "^3",
+    "prettier": "^3.6.2",
+    "eslint-config-prettier": "^10.1.8"
+  }
 }
