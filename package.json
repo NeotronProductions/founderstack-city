@@ -1,0 +1,13 @@
+{
+  "name": "founderstack-city",
+  "version": "0.0.1-scaffold",
+  "private": true,
+  "description": "Stub — run CURSOR Prompt 1 to scaffold Next.js + TypeScript (see founderstack-city/PRD.md)",
+  "scripts": {
+    "postinstall": "node -e \"if (!require('fs').existsSync('next.config.ts') && !require('fs').existsSync('next.config.js')) { console.log('\\n[fsc] Stub only: apply CURSOR_PROMPTS.md Prompt 1 for Next.js.\\n'); }\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
