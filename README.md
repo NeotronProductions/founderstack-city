@@ -1,34 +1,63 @@
 # FounderStack City
 
-Next.js 15 (App Router) thesis demo: manifest-driven “city” orchestration with mocked adapters (L3) and production-shaped seams for L4.
+Next.js 15 (App Router) thesis demo: manifest-driven “city” orchestration with mocked adapters (**L3**) and production-shaped seams for **L4**.
+
+## L3 vs L4 (≤10 lines)
+
+- **L3 (weekend):** YAML manifest + dependency engine + Scout run entirely on **mock** Supabase, Bifrost, Qdrant, and n8n adapters. No live credentials required.
+- **L4 (lift):** Copy `.env.example` → `.env.local`, fill real URLs/keys, and implement the `// TODO L4` branches in `lib/adapters/adapterFactory.ts`. **Handlers, contracts, and `AdapterBag` types stay fixed** — only adapter construction changes.
 
 ## Prerequisites
 
-- **Node.js** 20 or newer (`engines.node` is enforced)
-- **pnpm** 9.x (see `packageManager` in `package.json`; use `corepack enable` if needed)
+- **Node.js** 20+ (`engines.node`)
+- **pnpm** 9.x (`corepack enable` if needed)
 
 ## Development
 
-From this directory:
-
 ```bash
 pnpm install
+cp .env.example .env.local   # optional; mocks work with no secrets
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The app runs with Turbopack in dev.
+Open [http://localhost:3000](http://localhost:3000). Demo pipeline UI: [http://localhost:3000/demo](http://localhost:3000/demo).
 
-### Other scripts
+## Sunday demo (quick path)
 
-| Script           | Description             |
-| ---------------- | ----------------------- |
-| `pnpm build`     | Production build        |
-| `pnpm lint`      | ESLint                  |
-| `pnpm typecheck` | `tsc --noEmit` (strict) |
-| `pnpm format`    | Prettier write          |
+1. `pnpm test && pnpm exec tsx scripts/run-city-once.ts`
+2. `pnpm dev` → `/demo` → **Run mocked E2E**, then **Run halt demo** (dev only)
+3. Walk `city/manifests/founderstack-city.core.yaml` and `docs/DEFENSE.md`
+4. Pack PRD (read-only reference):  
+   `…/ai-agent-dashaboard/founderstack-city/PRD.md` on your machine
 
-## Environment
+## Scripts
 
-Weekend mocks: copy `.env.example` to `.env.local` and adjust when wiring real adapters (see pack `PRD.md`).
+| Script | Description |
+|--------|-------------|
+| `pnpm dev` | Dev server (Turbopack) |
+| `pnpm build` | Production build |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm test` | Vitest (manifest, engine, scout) |
+| `pnpm verify-manifest` | Load core + invalid fixture |
+| `pnpm run-city` | One mocked pipeline run (CLI) |
+| `pnpm run-scout` | Print Scout plan (CLI) |
 
-The portable briefing pack (PRD, CURSOR prompts, setup) lives alongside your monorepo; this repo is the **implementation target** created by `setup.sh`.
+## Folder map
+
+```text
+city/
+  manifests/     # founderstack-city.core.yaml (+ failure demo)
+  engine/        # loadManifest, dependencyEngine
+  roads/         # RunContext, handlers, runRoad
+  scout/         # discoverRoadIds, planNextRoads
+lib/
+  adapters/      # types, mocks, adapterFactory
+  config/        # env validation
+  contracts/     # road contract ids + DTOs
+src/app/         # Next.js routes (/demo, API)
+tests/           # Vitest unit tests
+docs/DEFENSE.md  # Sunday checklist
+```
+
+The portable briefing pack (PRD, CURSOR_PROMPTS, `setup.sh`) lives in your monorepo under `founderstack-city/`; **this repo** is the implementation target created by `setup.sh`.
