@@ -3,15 +3,9 @@ import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
 import type { CityManifest } from "../schema/manifest";
+import { ROAD_CONTRACT_ID_TUPLE } from "../../lib/contracts/ids";
 
-/** Registered contract ids (PRD core manifest + Prompt 5 registry). */
-export const MANIFEST_CONTRACT_IDS = [
-  "contracts/ingest-to-ledger@v1",
-  "contracts/embed-and-upsert@v1",
-  "contracts/notify-automation@v1",
-] as const;
-
-const contractIdSchema = z.enum(MANIFEST_CONTRACT_IDS);
+const contractIdSchema = z.enum(ROAD_CONTRACT_ID_TUPLE);
 
 const zoneServiceSchema = z.enum([
   "supabase",
