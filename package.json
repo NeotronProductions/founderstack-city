@@ -13,7 +13,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "verify-manifest": "tsx scripts/verify-manifest.ts"
+    "verify-manifest": "tsx scripts/verify-manifest.ts",
+    "run-city": "tsx scripts/run-city-once.ts",
+    "run-scout": "tsx scripts/run-scout-once.ts"
   },
   "dependencies": {
     "react": "19.1.0",
