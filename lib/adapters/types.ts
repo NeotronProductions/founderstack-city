@@ -1,4 +1,7 @@
-import type { IngestToLedgerInput, NotifyAutomationInput } from "../contracts/types";
+import type {
+  IngestToLedgerInput,
+  NotifyAutomationInput,
+} from "../contracts/types";
 
 /**
  * Minimal adapter surfaces the road handlers call. L4 implementations must

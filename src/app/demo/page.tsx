@@ -1,7 +1,13 @@
-export default function DemoPage() {
+import { loadScoutPlan } from "@/lib/demo/runPipeline";
+
+import { DemoClient } from "./DemoClient";
+
+export default async function DemoPage() {
+  const scoutPlan = await loadScoutPlan();
+
   return (
-    <div className="space-y-4">
-      <div>
+    <div className="space-y-6">
+      <header>
         <p className="text-xs font-medium uppercase tracking-wide text-foreground/60">
           Demo
         </p>
@@ -9,14 +15,12 @@ export default function DemoPage() {
           Pipeline workspace
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
-          This route will host the mocked end-to-end pipeline UI: manifest load,
-          dependency engine runs, Scout plan, and adapter surfaces. Wiring
-          arrives in later prompts; the shell is ready.
+          Trigger the mocked dependency engine, inspect Scout&apos;s planned
+          roads, and review in-memory adapter snapshots — same contracts as L4,
+          no live secrets required.
         </p>
-      </div>
-      <div className="rounded-lg border border-dashed border-black/20 px-4 py-12 text-center text-sm text-foreground/60 dark:border-white/20">
-        Placeholder — pipeline controls and results will render here.
-      </div>
+      </header>
+      <DemoClient initialScoutPlan={scoutPlan} />
     </div>
   );
 }
