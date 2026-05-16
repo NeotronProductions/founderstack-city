@@ -34,9 +34,14 @@ Aligns with pack **PRD.md §5** success criteria. Check each item before the Sun
 2. Walk `city/manifests/founderstack-city.core.yaml`
 3. CLI: `run-city-once` / `verify-manifest`
 4. CLI: `run-scout-once`
-5. UI: `/demo` → **Run mocked E2E** + mock snapshots in JSON
-6. UI: **Run halt demo** → third road does not run
+5. UI: `/demo` → pick **core** or **minimal** manifest → **Run mocked E2E** + mock snapshots in JSON
+6. UI: **Run halt demo** (`pnpm dev` only) → halts at `ledger-to-memory`
 7. Point at `lib/adapters/` and `adapterFactory.ts` for L4 lift
+
+## Stretch (optional)
+
+- [ ] **SQ2:** `founderstack-city.minimal.yaml` loads via `--manifest=minimal` or `/demo` dropdown
+- [ ] **SQ3:** `/demo` mock profile `stable` vs `chaos`, or `MOCK_PROFILE=chaos` in `.env.local`
 
 ## Traceability
 

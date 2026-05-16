@@ -1,0 +1,28 @@
+apiVersion: founderstack.city/v1
+kind: CityManifest
+metadata:
+  name: founderstack-city-minimal
+  version: 0.1.0
+  labels:
+    env: weekend-mock
+    sq2: alternate-graph
+spec:
+  zones:
+    - id: intake
+      title: Intake & signals
+      services: [scout, bifrost]
+    - id: ledger
+      title: Durable ledger
+      services: [supabase]
+  roads:
+    - id: intake-to-ledger
+      from: intake
+      to: ledger
+      contract: contracts/ingest-to-ledger@v1
+  dependencyEngine:
+    executionOrder:
+      - intake-to-ledger
+    onFailure: halt
+  scout:
+    entrypoints: [intake]
+    maxDepth: 4

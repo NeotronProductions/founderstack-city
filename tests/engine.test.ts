@@ -9,6 +9,10 @@ const corePath = path.join(
   process.cwd(),
   "city/manifests/founderstack-city.core.yaml"
 );
+const minimalPath = path.join(
+  process.cwd(),
+  "city/manifests/founderstack-city.minimal.yaml"
+);
 
 describe("runCityPipeline", () => {
   it("runs happy path in executionOrder", async () => {
@@ -21,6 +25,15 @@ describe("runCityPipeline", () => {
       "ledger-to-memory",
       "memory-to-automations",
     ]);
+  });
+
+  it("runs minimal manifest with a single road", async () => {
+    const manifest = await loadManifest(minimalPath);
+    const result = await runCityPipeline(manifest, createMockAdapters());
+
+    expect(result.status).toBe("ok");
+    expect(result.roadsExecuted).toHaveLength(1);
+    expect(result.roadsExecuted[0]?.roadId).toBe("intake-to-ledger");
   });
 
   it("halts on second road when mock embed-and-upsert fails", async () => {

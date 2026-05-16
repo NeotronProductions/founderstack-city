@@ -9,6 +9,10 @@ import {
 
 const root = process.cwd();
 const corePath = path.join(root, "city/manifests/founderstack-city.core.yaml");
+const minimalPath = path.join(
+  root,
+  "city/manifests/founderstack-city.minimal.yaml"
+);
 const invalidPath = path.join(
   root,
   "city/manifests/__fixtures__/invalid-unknown-zone.yaml"
@@ -19,6 +23,14 @@ describe("loadManifest", () => {
     const manifest = await loadManifest(corePath);
     expect(manifest.metadata.name).toBe("founderstack-city-core");
     expect(manifest.spec.roads).toHaveLength(3);
+  });
+
+  it("loads the minimal manifest with a shorter executionOrder", async () => {
+    const manifest = await loadManifest(minimalPath);
+    expect(manifest.metadata.name).toBe("founderstack-city-minimal");
+    expect(manifest.spec.dependencyEngine.executionOrder).toEqual([
+      "intake-to-ledger",
+    ]);
   });
 
   it("rejects invalid fixture with road and zone ids in errors", async () => {

@@ -5,9 +5,10 @@ import { loadManifest, ManifestLoadError } from "../city/engine/loadManifest";
 const root = process.cwd();
 
 async function main() {
-  const corePath = path.join(
+  const corePath = path.join(root, "city/manifests/founderstack-city.core.yaml");
+  const minimalPath = path.join(
     root,
-    "city/manifests/founderstack-city.core.yaml"
+    "city/manifests/founderstack-city.minimal.yaml"
   );
   const invalidPath = path.join(
     root,
@@ -15,6 +16,7 @@ async function main() {
   );
 
   await loadManifest(corePath);
+  await loadManifest(minimalPath);
 
   try {
     await loadManifest(invalidPath);
