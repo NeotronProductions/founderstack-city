@@ -2,12 +2,27 @@
 
 import type { BifrostAdapter } from "../types";
 
+import { withMockProfile } from "./mockProfile";
 import type { MockAdapterStores } from "./stores";
 
 export class MockBifrostAdapter implements BifrostAdapter {
-  constructor(private readonly stores: MockAdapterStores) {}
+  constructor(
+    private readonly stores: MockAdapterStores,
+    private readonly options?: { profile?: "stable" | "chaos" }
+  ) {}
 
   async fetchSignalBatch(input: {
+    batchId: string;
+    correlationId: string;
+  }): Promise<Record<string, unknown>> {
+    return withMockProfile(
+      this.options?.profile ?? "stable",
+      "bifrost:ingest",
+      async () => this.fetchSignalBatchInner(input)
+    );
+  }
+
+  private async fetchSignalBatchInner(input: {
     batchId: string;
     correlationId: string;
   }): Promise<Record<string, unknown>> {

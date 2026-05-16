@@ -1,6 +1,7 @@
 import { getEnv, hasRealBifrost, hasRealN8n, hasRealQdrant, hasRealSupabase } from "../config/env";
 import type { AdapterBag } from "./types";
 import { createMockAdapters, type MockAdapterOptions } from "./mocks";
+import { mockProfileFromEnv } from "./mocks/mockProfile";
 
 /**
  * Returns mock adapters when credentials/URLs are absent (L3 weekend default).
@@ -23,5 +24,8 @@ export function createAdapters(options?: MockAdapterOptions): AdapterBag {
     }
   }
 
-  return createMockAdapters(options);
+  return createMockAdapters({
+    ...options,
+    profile: options?.profile ?? mockProfileFromEnv(),
+  });
 }

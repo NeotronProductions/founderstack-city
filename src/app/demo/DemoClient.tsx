@@ -1,30 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { DemoRunDto } from "@/lib/demo/runPipeline";
 
+import type { ManifestVariant } from "../../../city/engine/manifestRegistry";
+
 interface DemoClientProps {
   initialScoutPlan: string[];
+  initialManifest: ManifestVariant;
 }
 
-export function DemoClient({ initialScoutPlan }: DemoClientProps) {
-  const [scoutPlan] = useState(initialScoutPlan);
+export function DemoClient({
+  initialScoutPlan,
+  initialManifest,
+}: DemoClientProps) {
+  const [manifest, setManifest] = useState<ManifestVariant>(initialManifest);
+  const [mockProfile, setMockProfile] = useState<"stable" | "chaos">("stable");
+  const [scoutPlan, setScoutPlan] = useState(initialScoutPlan);
   const [loading, setLoading] = useState(false);
   const [lastRun, setLastRun] = useState<DemoRunDto | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const refreshScoutPlan = useCallback(async (nextManifest: ManifestVariant) => {
+    const res = await fetch(`/api/demo/scout?manifest=${nextManifest}`);
+    const data = await res.json();
+    if (res.ok && Array.isArray(data.scoutPlan)) {
+      setScoutPlan(data.scoutPlan);
+    }
+  }, []);
+
+  async function onManifestChange(next: ManifestVariant) {
+    setManifest(next);
+    await refreshScoutPlan(next);
+  }
 
   async function runPipeline(failure = false) {
     setLoading(true);
     setError(null);
     try {
-      const endpoint = failure ? "/api/demo/run?failure=1" : "/api/demo/run";
-      const res = await fetch(endpoint, { method: "POST" });
+      const params = new URLSearchParams({
+        manifest,
+        mockProfile,
+      });
+      if (failure) {
+        params.set("failure", "1");
+      }
+      const res = await fetch(`/api/demo/run?${params.toString()}`, {
+        method: "POST",
+      });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error ?? "Pipeline request failed");
       }
       setLastRun(data.run);
+      if (Array.isArray(data.scoutPlan)) {
+        setScoutPlan(data.scoutPlan);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -34,6 +66,33 @@ export function DemoClient({ initialScoutPlan }: DemoClientProps) {
 
   return (
     <div className="space-y-6">
+      <section className="flex flex-wrap gap-4">
+        <label className="flex flex-col gap-1 text-xs font-medium uppercase tracking-wide text-foreground/70">
+          Manifest (SQ2)
+          <select
+            value={manifest}
+            onChange={(e) => onManifestChange(e.target.value as ManifestVariant)}
+            className="rounded-md border border-black/15 bg-transparent px-2 py-1.5 text-sm font-normal normal-case dark:border-white/20"
+          >
+            <option value="core">core — full pipeline</option>
+            <option value="minimal">minimal — ledger road only</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium uppercase tracking-wide text-foreground/70">
+          Mock profile (SQ3)
+          <select
+            value={mockProfile}
+            onChange={(e) =>
+              setMockProfile(e.target.value as "stable" | "chaos")
+            }
+            className="rounded-md border border-black/15 bg-transparent px-2 py-1.5 text-sm font-normal normal-case dark:border-white/20"
+          >
+            <option value="stable">mock-stable</option>
+            <option value="chaos">mock-chaos</option>
+          </select>
+        </label>
+      </section>
+
       <section className="space-y-2">
         <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
           Scout plan
@@ -64,6 +123,9 @@ export function DemoClient({ initialScoutPlan }: DemoClientProps) {
         ) : null}
         <p className="w-full text-xs text-foreground/60">
           L3 path: mock adapters only — no live Supabase, Qdrant, or n8n.
+          {mockProfile === "chaos"
+            ? " Chaos adds latency and rare transient Bifrost errors."
+            : null}
         </p>
       </section>
 

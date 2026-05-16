@@ -1,9 +1,16 @@
-import path from "node:path";
-
+import {
+  isManifestVariant,
+  resolveManifestPath,
+  type ManifestVariant,
+} from "../../../city/engine/manifestRegistry";
 import { runCityPipeline, type EngineResult } from "../../../city/engine/dependencyEngine";
 import { loadManifest } from "../../../city/engine/loadManifest";
 import { planNextRoads } from "../../../city/scout/discover";
 import { createAdapters } from "../../../lib/adapters/adapterFactory";
+import {
+  mockProfileFromEnv,
+  normalizeMockProfile,
+} from "../../../lib/adapters/mocks/mockProfile";
 
 export interface DemoRunDto {
   status: EngineResult["status"];
@@ -13,31 +20,55 @@ export interface DemoRunDto {
   error?: string;
   pipelineState: Record<string, unknown>;
   mockSnapshots: EngineResult["mockSnapshots"];
+  manifestVariant: ManifestVariant;
+  mockProfile: "stable" | "chaos";
 }
 
-function manifestPath(failureDemo?: boolean) {
-  const file = failureDemo
-    ? "founderstack-city.failure.yaml"
-    : "founderstack-city.core.yaml";
-  return path.join(process.cwd(), "city/manifests", file);
-}
-
-export async function loadScoutPlan(failureDemo = false): Promise<string[]> {
-  const manifest = await loadManifest(manifestPath(failureDemo));
-  return planNextRoads(manifest);
-}
-
-export async function executeDemoPipeline(options?: {
+export interface DemoPipelineOptions {
   failureDemo?: boolean;
-}): Promise<{
+  manifest?: string;
+  mockProfile?: string;
+}
+
+function resolveVariant(options?: DemoPipelineOptions): ManifestVariant {
+  if (options?.failureDemo) {
+    return "failure";
+  }
+  const requested = options?.manifest ?? "core";
+  if (isManifestVariant(requested)) {
+    return requested;
+  }
+  return "core";
+}
+
+function resolveMockProfile(options?: DemoPipelineOptions): "stable" | "chaos" {
+  if (options?.mockProfile) {
+    return normalizeMockProfile(options.mockProfile);
+  }
+  return mockProfileFromEnv();
+}
+
+export async function loadScoutPlan(options?: DemoPipelineOptions): Promise<{
+  scoutPlan: string[];
+  manifestVariant: ManifestVariant;
+}> {
+  const manifestVariant = resolveVariant(options);
+  const manifest = await loadManifest(resolveManifestPath(manifestVariant));
+  return { scoutPlan: planNextRoads(manifest), manifestVariant };
+}
+
+export async function executeDemoPipeline(options?: DemoPipelineOptions): Promise<{
   scoutPlan: string[];
   run: DemoRunDto;
 }> {
-  const filePath = manifestPath(options?.failureDemo);
+  const manifestVariant = resolveVariant(options);
+  const mockProfile = resolveMockProfile(options);
+  const filePath = resolveManifestPath(manifestVariant);
   const manifest = await loadManifest(filePath);
   const scoutPlan = planNextRoads(manifest);
   const adapters = createAdapters({
     failEmbedAndUpsert: options?.failureDemo,
+    profile: mockProfile,
   });
   const result = await runCityPipeline(manifest, adapters);
 
@@ -47,6 +78,8 @@ export async function executeDemoPipeline(options?: {
     roadsExecuted: result.roadsExecuted,
     pipelineState: result.context.state as Record<string, unknown>,
     mockSnapshots: result.mockSnapshots,
+    manifestVariant,
+    mockProfile,
   };
 
   if (result.status === "failed") {

@@ -16,6 +16,9 @@ const envSchema = z.object({
   N8N_BASE_URL: z.string().url().optional(),
   N8N_WEBHOOK_PATH: z.string().min(1).optional(),
   SCOUT_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).optional(),
+  MOCK_PROFILE: z
+    .enum(["stable", "mock-stable", "chaos", "mock-chaos"])
+    .optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

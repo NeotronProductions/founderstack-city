@@ -3,7 +3,7 @@ import { loadScoutPlan } from "@/lib/demo/runPipeline";
 import { DemoClient } from "./DemoClient";
 
 export default async function DemoPage() {
-  const scoutPlan = await loadScoutPlan();
+  const { scoutPlan, manifestVariant } = await loadScoutPlan({ manifest: "core" });
 
   return (
     <div className="space-y-6">
@@ -20,7 +20,10 @@ export default async function DemoPage() {
           no live secrets required.
         </p>
       </header>
-      <DemoClient initialScoutPlan={scoutPlan} />
+      <DemoClient
+        initialScoutPlan={scoutPlan}
+        initialManifest={manifestVariant}
+      />
     </div>
   );
 }

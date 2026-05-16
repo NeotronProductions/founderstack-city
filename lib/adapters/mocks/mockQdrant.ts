@@ -2,15 +2,26 @@
 
 import type { QdrantAdapter } from "../types";
 
+import { withMockProfile } from "./mockProfile";
 import type { MockAdapterStores } from "./stores";
 
 export class MockQdrantAdapter implements QdrantAdapter {
   constructor(
     private readonly stores: MockAdapterStores,
-    private readonly options?: { failUpsert?: boolean }
+    private readonly options?: { failUpsert?: boolean; profile?: "stable" | "chaos" }
   ) {}
 
   async upsertPoints(
+    input: Parameters<QdrantAdapter["upsertPoints"]>[0]
+  ): Promise<{ pointIds: string[] }> {
+    return withMockProfile(
+      this.options?.profile ?? "stable",
+      "qdrant:upsert",
+      async () => this.upsertPointsInner(input)
+    );
+  }
+
+  private async upsertPointsInner(
     input: Parameters<QdrantAdapter["upsertPoints"]>[0]
   ): Promise<{ pointIds: string[] }> {
     if (this.options?.failUpsert) {
