@@ -11,15 +11,22 @@ import {
   type MockAdapterStores,
 } from "./stores";
 
+export interface MockAdapterOptions {
+  /** Simulates failure on ledger-to-memory (embed-and-upsert road). */
+  failEmbedAndUpsert?: boolean;
+}
+
 let lastStores: MockAdapterStores | null = null;
 
-export function createMockAdapters(): AdapterBag {
+export function createMockAdapters(options?: MockAdapterOptions): AdapterBag {
   const stores = createMockAdapterStores();
   lastStores = stores;
   return {
     supabase: new MockSupabaseAdapter(stores),
     bifrost: new MockBifrostAdapter(stores),
-    qdrant: new MockQdrantAdapter(stores),
+    qdrant: new MockQdrantAdapter(stores, {
+      failUpsert: options?.failEmbedAndUpsert,
+    }),
     n8n: new MockN8nAdapter(stores),
   };
 }

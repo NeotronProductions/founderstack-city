@@ -5,11 +5,17 @@ import type { QdrantAdapter } from "../types";
 import type { MockAdapterStores } from "./stores";
 
 export class MockQdrantAdapter implements QdrantAdapter {
-  constructor(private readonly stores: MockAdapterStores) {}
+  constructor(
+    private readonly stores: MockAdapterStores,
+    private readonly options?: { failUpsert?: boolean }
+  ) {}
 
   async upsertPoints(
     input: Parameters<QdrantAdapter["upsertPoints"]>[0]
   ): Promise<{ pointIds: string[] }> {
+    if (this.options?.failUpsert) {
+      throw new Error("mock: forced failure on embed-and-upsert (ledger-to-memory)");
+    }
     const pointIds = input.ids.length
       ? input.ids
       : [`vec-${this.stores.vectors.size + 1}`];

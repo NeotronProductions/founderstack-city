@@ -3,7 +3,7 @@ import path from "node:path";
 import { runCityPipeline, type EngineResult } from "../../../city/engine/dependencyEngine";
 import { loadManifest } from "../../../city/engine/loadManifest";
 import { planNextRoads } from "../../../city/scout/discover";
-import { createMockAdapters } from "../../../lib/adapters/mocks";
+import { createAdapters } from "../../../lib/adapters/adapterFactory";
 
 export interface DemoRunDto {
   status: EngineResult["status"];
@@ -15,23 +15,30 @@ export interface DemoRunDto {
   mockSnapshots: EngineResult["mockSnapshots"];
 }
 
-function coreManifestPath() {
-  return path.join(process.cwd(), "city/manifests/founderstack-city.core.yaml");
+function manifestPath(failureDemo?: boolean) {
+  const file = failureDemo
+    ? "founderstack-city.failure.yaml"
+    : "founderstack-city.core.yaml";
+  return path.join(process.cwd(), "city/manifests", file);
 }
 
-export async function loadScoutPlan(): Promise<string[]> {
-  const manifest = await loadManifest(coreManifestPath());
+export async function loadScoutPlan(failureDemo = false): Promise<string[]> {
+  const manifest = await loadManifest(manifestPath(failureDemo));
   return planNextRoads(manifest);
 }
 
-export async function executeDemoPipeline(): Promise<{
+export async function executeDemoPipeline(options?: {
+  failureDemo?: boolean;
+}): Promise<{
   scoutPlan: string[];
   run: DemoRunDto;
 }> {
-  const manifestPath = coreManifestPath();
-  const manifest = await loadManifest(manifestPath);
+  const filePath = manifestPath(options?.failureDemo);
+  const manifest = await loadManifest(filePath);
   const scoutPlan = planNextRoads(manifest);
-  const adapters = createMockAdapters();
+  const adapters = createAdapters({
+    failEmbedAndUpsert: options?.failureDemo,
+  });
   const result = await runCityPipeline(manifest, adapters);
 
   const run: DemoRunDto = {
