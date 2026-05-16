@@ -1,6 +1,20 @@
 # FounderStack City
 
-Next.js 15 (App Router) thesis demo: manifest-driven “city” orchestration with mocked adapters (**L3**) and production-shaped seams for **L4**.
+**Thesis (one line):** A founder operating system modeled as a manifest-driven **city**—roads, a dependency engine, and Scout—with **L3** mocked adapters today and **L4-ready** seams tomorrow (contracts fixed; only env + adapter construction changes).
+
+Next.js 15 (App Router) thesis demo: manifest-driven orchestration with mocked Supabase, Bifrost, Qdrant, and n8n surfaces.
+
+## Repository
+
+```bash
+# Replace YOUR_ORG with your GitHub user or org after creating the remote repo
+git clone https://github.com/YOUR_ORG/founderstack-city.git
+cd founderstack-city
+pnpm install
+pnpm dev
+```
+
+Demo UI: [http://localhost:3000/demo](http://localhost:3000/demo) (after `pnpm dev`).
 
 ## L3 vs L4 (≤10 lines)
 
