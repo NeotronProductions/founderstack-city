@@ -7,8 +7,7 @@ Next.js 15 (App Router) thesis demo: manifest-driven orchestration with mocked S
 ## Repository
 
 ```bash
-# Replace YOUR_ORG with your GitHub user or org after creating the remote repo
-git clone https://github.com/YOUR_ORG/founderstack-city.git
+git clone https://github.com/NeotronProductions/founderstack-city.git
 cd founderstack-city
 pnpm install
 pnpm dev
